@@ -18,9 +18,21 @@ For Wine, the installer runs `fontreal-wine --auto`. This enables ClearType in t
 
 ### Browser setup
 
-The installer runs `fontreal-browser`. To configure a browser added later, launch it once, then run that command or open **Fontreal Browser Setup** in Plasma with KDialog. Fully quit and reopen the browser to load the settings. A new tab is insufficient.
+The installer runs `fontreal-browser` automatically. To configure a browser added later, launch it once. Run the command for immediate setup or open **Fontreal Browser Setup** in Plasma with KDialog to review changes first. Fully quit and reopen the browser to load the settings. A new tab is insufficient.
 
-Setup detects native `firefox`, `firefox-esr` and `floorp` on your path. It uses the registered, initialized profiles in the current and legacy profile locations for this account. It leaves the default profile selection, logins and extensions alone. It does not create profiles or configure Flatpak or Snap data.
+Setup looks for the following native launchers on your path. It also checks the [standard Zen tarball installation](https://docs.zen-browser.app/guides/install-linux).
+
+| Browser | Launcher |
+| --- | --- |
+| Firefox and Firefox ESR | `firefox`, `firefox-esr` |
+| Floorp | `floorp` |
+| LibreWolf | `librewolf` |
+| Zen | `zen`, `zen-browser` |
+| Waterfox | `waterfox` |
+
+Setup checks this account’s current and legacy profile registries for those browsers. It skips uninitialized profiles, Snap and Flatpak. It leaves the default profile selection, logins and extensions alone.
+
+The dialog shows how many profiles need changes and how many already have the settings. Firefox and ESR share a registry and appear together under Firefox. Setup counts each profile once. Canceling leaves all files unchanged. If every profile is current, setup reports that without asking for confirmation. The result lists actual changes and any errors.
 
 For each profile, setup puts this block last in `user.js`. [Mozilla loads this file at startup](https://source.firefox.dev/docs/modules/libpref/index.html#loading-and-saving), so you can run setup with the browser open. These values take precedence over earlier entries each time you start the browser. Running setup again moves the same block to the end.
 

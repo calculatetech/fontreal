@@ -23,11 +23,103 @@ check() {
     grep -Fxq 'user_pref("gfx.font_rendering.freetype.enhanced_contrast", 5);' "$1/user.js"
     test "$(grep -c '^// Fontreal browser settings' "$1/user.js")" = 1
 }
+menu_run() { PATH="$tmp/bin" "${menu[@]}"; }
+# Record the question and the result separately, using the actual desktop command.
+cat >"$tmp/bin/kdialog" <<'SH'
+#!/bin/sh
+printf '%s\n' "$4" >"$HOME/$3"
+printf '%s\n' "$@" >>"$HOME/dialog"
+if [ "$3" = --yesno ]; then exit "${decline:-0}"; fi
+SH
+chmod +x "$tmp/bin/kdialog"
+seed "$XDG_CONFIG_HOME/floorp"
+seed "$XDG_CONFIG_HOME/librewolf/librewolf"
+seed "$HOME/.librewolf"
+seed "$XDG_CONFIG_HOME/zen"
+seed "$HOME/.zen"
+seed "$HOME/.waterfox"
+seed "$HOME/.config/zen"
+seed "$HOME/.thunderbird"
+ln -s /bin/true "$tmp/bin/thunderbird"
 seed "$firefox"
 seed "$legacy"
-seed "$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox"
 seed "$floorp"
 seed "$other_floorp"
+mkdir -p "$HOME/.tarball-installations/zen"
+single() {
+    local name=$1 command=$2
+    shift 2
+    ln -s /bin/true "$command"
+    rm -f "$HOME/--yesno" "$HOME/--msgbox"
+    decline=1 menu_run
+    test -z "$(find "$tmp" -name user.js)"
+    test ! -e "$HOME/--msgbox"
+    grep -Fxq "$name — $# to update, 0 already configured" "$HOME/--yesno"
+    test "$(grep -c ' — ' "$HOME/--yesno")" = 1
+    grep -Fq 'gamma to 120 and enhanced contrast to 5 in user.js' "$HOME/--yesno"
+    menu_run
+    grep -Fxq "$name — $# updated, 0 already configured" "$HOME/--msgbox"
+    grep -q 'quit and reopen' "$HOME/--msgbox"
+    test "$(find "$tmp" -name user.js | wc -l)" = "$#"
+    for dir in "$@"; do check "$dir/a"; rm "$dir/a/user.js"; done
+    run >"$tmp/out"
+    cmp "$tmp/out" "$HOME/--msgbox"
+    for dir in "$@"; do check "$dir/a"; rm "$dir/a/user.js"; done
+    unlink "$command"
+}
+single Firefox "$tmp/bin/firefox" "$firefox" "$legacy"
+single Firefox "$tmp/bin/firefox-esr" "$firefox" "$legacy"
+single Floorp "$tmp/bin/floorp" "$XDG_CONFIG_HOME/floorp" "$floorp" "$other_floorp"
+single LibreWolf "$tmp/bin/librewolf" "$XDG_CONFIG_HOME/librewolf/librewolf" "$HOME/.librewolf"
+for cmd in "$tmp/bin/zen" "$tmp/bin/zen-browser" "$HOME/.tarball-installations/zen/zen"; do
+    single Zen "$cmd" "$XDG_CONFIG_HOME/zen" "$HOME/.zen"
+done
+single Waterfox "$tmp/bin/waterfox" "$HOME/.waterfox"
+printf '#!/bin/sh\nexec flatpak --user run app.zen_browser.zen "$@"\n' >"$tmp/bin/zen"
+chmod +x "$tmp/bin/zen"
+rm "$HOME/--yesno"
+menu_run
+test ! -e "$HOME/--yesno"
+grep -q 'No eligible' "$HOME/--msgbox"
+ln -s /bin/true "$tmp/bin/waterfox"
+touch "$HOME/.waterfox/a/user.js"
+chmod 444 "$HOME/.waterfox/a/user.js"
+if menu_run; then exit 1; fi
+test ! -e "$HOME/--yesno"
+grep -Fq 'read-only user.js' "$HOME/--error"
+if run 2>"$tmp/errors"; then exit 1; fi
+cmp "$tmp/errors" "$HOME/--error"
+test ! -s "$HOME/.waterfox/a/user.js"
+rm "$HOME/.waterfox/a/user.js"
+run
+before=$(stat -c %i "$HOME/.waterfox/a/user.js")
+ln -s /bin/true "$tmp/bin/librewolf"
+menu_run
+grep -Fxq 'Waterfox — 0 to update, 1 already configured' "$HOME/--yesno"
+grep -Fxq 'LibreWolf — 2 to update, 0 already configured' "$HOME/--yesno"
+grep -Fxq 'Waterfox — 0 updated, 1 already configured' "$HOME/--msgbox"
+grep -Fxq 'LibreWolf — 2 updated, 0 already configured' "$HOME/--msgbox"
+rm "$HOME/--yesno"
+menu_run
+test ! -e "$HOME/--yesno"
+test "$(stat -c %i "$HOME/.waterfox/a/user.js")" = "$before"
+grep -Fxq 'LibreWolf — 0 updated, 2 already configured' "$HOME/--msgbox"
+# The file can pass preview even when the directory prevents replacement.
+rm "$HOME/.waterfox/a/user.js" "$HOME/.librewolf/a/user.js"
+chmod 500 "$HOME/.librewolf/a"
+if menu_run; then exit 1; fi
+chmod 700 "$HOME/.librewolf/a"
+grep -Fxq 'LibreWolf — 1 to update, 1 already configured' "$HOME/--yesno"
+grep -Fxq 'LibreWolf — 0 updated, 1 already configured' "$HOME/--error"
+grep -Fq "$HOME/.librewolf/a" "$HOME/--error"
+grep -Fxq 'Waterfox — 1 updated, 0 already configured' "$HOME/--error"
+test ! -e "$HOME/.librewolf/a/user.js"
+check "$HOME/.waterfox/a"
+mv "$tmp/bin/kdialog" "$tmp/dialog"
+rm "$tmp/bin/"{zen,waterfox,librewolf}
+rm "$HOME/.waterfox/a/user.js" "$XDG_CONFIG_HOME/librewolf/librewolf/a/user.js"
+rm "$XDG_CONFIG_HOME/floorp/a/prefs.js"
+seed "$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox"
 seed "$HOME/snap/firefox/common/.mozilla/firefox"
 mv "$HOME/.var/app" "$tmp/flatpak-data"
 ln -s "$tmp/flatpak-data" "$HOME/.var/app"
@@ -100,6 +192,12 @@ IsRelative=0
 [Profile6]
 Path=alias/.mozilla/firefox/a
 IsRelative=1
+[Profile7]
+Path=$floorp/unregistered
+IsRelative=1
+[Profile8]
+Path=unregistered
+IsRelative=0
 EOF
 printf '// preserve this\nuser_pref("existing", true);' >"$tmp/existing"
 cp "$tmp/existing" "$extra/user.js"
@@ -117,8 +215,10 @@ printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/kdialog"
 chmod +x "$tmp/bin/kdialog"
 PATH="$tmp/bin" "${menu[@]}"
 test ! -e "$firefox/empty/user.js"
-printf '#!/bin/sh\nprintf "%%s\\n" "$@" >>"$HOME/dialog"\n' >"$tmp/bin/kdialog"
+mv "$tmp/dialog" "$tmp/bin/kdialog"
 PATH="$tmp/bin" "${menu[@]}"
+grep -Fxq 'Firefox — 2 to update, 2 already configured' "$HOME/--yesno"
+grep -Fxq 'Firefox — 2 updated, 2 already configured' "$HOME/--msgbox"
 check "$firefox/empty"
 check "$extra"
 check "$other_floorp/a"
@@ -151,8 +251,10 @@ for entry in fontreal-browser "${menu[*]}"; do
     if PATH="$tmp/bin" "${command[@]}" >"$tmp/out" 2>"$tmp/errors"; then exit 1; fi
     if [[ $entry == fontreal-browser ]]; then
         grep -Fq "$firefox/a: read-only user.js" "$tmp/errors"
+        grep -Fq 'Floorp — 1 updated, 1 already configured' "$tmp/errors"
     else
         grep -Fxq -- --error "$HOME/dialog"
+        grep -Fq 'Floorp — 1 updated, 1 already configured' "$HOME/dialog"
         grep -Fq "$firefox/a: read-only user.js" "$HOME/dialog"
     fi
     test "$(stat -c %a "$firefox/a/user.js")" = 444

@@ -32,7 +32,7 @@ main() {
         *) die "Unsupported system: $ID $VERSION_ID" ;;
     esac
 
-    echo "Installing $package and configuring this user's existing Firefox, Floorp and eligible Wine profiles."
+    echo "Installing $package and checking this account for supported Firefox-based browsers and Wine."
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
     fetch SHA256SUMS

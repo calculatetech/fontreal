@@ -106,6 +106,27 @@ ok() {
 for platform in debian:13 ubuntu:26.04; do
     ok "${platform%:*}" "${platform#*:}" "$deb" "apt-get -y install --reinstall $deb"
 done
+zen="$XDG_CONFIG_HOME/zen"
+mkdir -p "$zen/native"
+touch "$zen/native/prefs.js"
+printf '[Profile0]\nIsRelative=1\nPath=native\n' >"$zen/profiles.ini"
+ln -s /bin/true bin/zen
+ln -s /bin/false bin/kdialog
+for mode in online local; do
+    for platform in debian kde-linux; do
+        if [[ $platform == debian ]]; then
+            ok debian 13 "$deb" "apt-get -y install --reinstall $deb" "$mode"
+        else
+            ok kde-linux 202611210254 "$kde" "tar --zstd --no-overwrite-dir -xf $kde -C /" "$mode"
+        fi
+        grep -Fxq 'Zen — 1 updated, 0 already configured' output
+        grep -Fq 'freetype.gamma", 120);' "$zen/native/user.js"
+        grep -Fq 'freetype.enhanced_contrast", 5);' "$zen/native/user.js"
+        test "$(stat -c %u "$zen/native/user.js")" = "$EUID"
+        rm "$zen/native/user.js"
+    done
+done
+rm bin/zen bin/kdialog
 for v in 43 44 45; do ok fedora "$v" "$rpm" "dnf -y install $rpm"; done
 rpm_status=0 ok fedora 43 "$rpm" "dnf -y reinstall $rpm"
 for v in 16.0 16.1; do ok opensuse-leap "$v" "$rpm" "zypper --non-interactive install --allow-unsigned-rpm --force $rpm"; done

@@ -2,7 +2,7 @@
 
 Fontreal V3 improves text rendering in Qt 6 applications and Plasma. It installs a Qt helper, a Plasma session script and optional [Wine setup](#wine-setup). Your distro still manages Qt, FreeType and KWin.
 
-Version 3.2 adds a [system-wide Fontconfig rule](docs/build-system.md#font-outlines) and setup for native Firefox and Floorp. The browsers use their own renderer with two adjusted FreeType settings. The V3 renderer stays in Qt. Flatpak permissions and runtimes stay unchanged.
+Version 3.2 adds a [system-wide Fontconfig rule](docs/build-system.md#font-outlines) and [browser setup](docs/build-system.md#browser-setup) for native Firefox, Firefox ESR, Floorp, LibreWolf, Zen and Waterfox. The browsers use their own renderer with two adjusted FreeType settings. The V3 renderer stays in Qt. Flatpak permissions and runtimes stay unchanged.
 
 ## Why this project exists
 
@@ -22,7 +22,7 @@ See the [capture record](docs/images/kde-v3/capture-sources.json) for renderer a
 
 The [3.1.0 release](https://github.com/calculatetech/fontreal/releases/tag/v3.1.0) uses [manual package installation](docs/build-system.md#install-the-stock-qt-helper). For a local 3.2 build, use the [local installer](docs/build-system.md#automatic-setup).
 
-**One-line installation becomes available when 3.2 ships.** Close Wine apps first. Run this as your desktop user. The [installer](install.sh) downloads and verifies the matching x86-64 package, uses sudo to install it, then configures this account’s existing Firefox and Floorp profiles and eligible Wine prefix. Choose manual installation to skip automatic app setup.
+**One-line installation becomes available when 3.2 ships.** Close Wine apps first. Run this as your desktop user. The [installer](install.sh) downloads and verifies the matching x86-64 package, uses sudo to install it, then configures this account’s supported browser profiles and eligible Wine prefix. Choose manual installation to skip automatic app setup.
 
 ```sh
 installer=$(curl -qfsSL --proto '=https' https://github.com/calculatetech/fontreal/releases/latest/download/install.sh) && bash -c "$installer"
