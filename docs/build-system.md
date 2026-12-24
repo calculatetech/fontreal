@@ -4,7 +4,7 @@
 
 ### Install the stock Qt helper
 
-Download the [Fontreal 3.1.0 package](https://github.com/calculatetech/fontreal/releases/tag/v3.1.0) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade.
+Download the [Fontreal 3.1.0 package](https://github.com/calculatetech/fontreal/releases/tag/v3.1.0) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade. For a [local build](#build-for-stock-qt) of 3.2.0, replace `3.1.0` in the filename with `3.2.0`.
 
 | System | Install the downloaded file |
 | --- | --- |
@@ -15,7 +15,7 @@ Download the [Fontreal 3.1.0 package](https://github.com/calculatetech/fontreal/
 
 For KDE Linux Testing, we tested the system extension on live snapshot `202611210254`. On an installed system, run `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.1.0-kde-linux-x86_64.tar.zst -C /` and reboot. A normal extension refresh can skip an upgrade. On the live image, use `sudo systemd-sysext refresh --always-refresh=yes` and start a new Plasma session.
 
-To uninstall the KDE Linux extension, remove `/var/lib/extensions/fontreal`, `/etc/xdg/plasma-workspace/env/fontreal.sh` and `/etc/xdg/autostart/fontreal-wine-login.desktop`. Then reboot.
+To uninstall the KDE Linux extension, remove `/var/lib/extensions/fontreal`, `/etc/xdg/plasma-workspace/env/fontreal.sh` and `/etc/xdg/autostart/fontreal-wine-login.desktop`. For 3.2, also remove `/etc/fonts/conf.d/60-fontreal-outlines.conf`. Then reboot.
 
 Sign out and back in to Plasma. Open **Fonts** in System Settings and select the layout for your display. **None** uses Fontreal grayscale. Fontreal treats eligible text from 8 to 32 screen pixels. [The README](../README.md#install-v3-with-stock-qt) describes when Qt or Breeze uses color.
 
@@ -24,6 +24,28 @@ The shared DEB and RPM use the loaded Qt libraries to select the right helper. D
 If you installed an earlier bundle that replaced Qt, restore the distro packages before installing this helper. For the experimental V3 replacement, run its [rollback instructions](https://github.com/calculatetech/fontreal/blob/v3.0.0/docs/build-system.md#patched-qt-visual-reference) from a `v3.0.0` checkout. If a V3 bundle replaced an earlier Fontreal session package, pass the exact retained predecessor bundle with `--previous`. Repeat the V3 rollback for each experimental V3 bundle it restores. If V1 or V2 is installed or a rollback restores either version, use the [legacy rollback instructions](https://github.com/calculatetech/fontreal/blob/v2.0.0/docs/build-system.md#apply-enable-and-restore) from a `v2.0.0` checkout.
 
 To restore stock rendering, remove `fontreal` with `apt remove`, `dnf remove`, `zypper remove` or `pacman -R` as appropriate. Sign out and back in.
+
+### Font outlines
+
+Starting with 3.2, all four packages install `/etc/fonts/conf.d/60-fontreal-outlines.conf` for all users. Some fonts include fixed-size pictures of their letters. Once Fontconfig selects a scalable, non-color outline font, the rule sets `embeddedbitmap` to `false` so apps can draw the outlines instead. It skips bitmap-only fonts, color fonts and matches with antialiasing disabled. It leaves the font choice, hinting and subpixel layout alone.
+
+Restart open apps to pick up changes. In our tests, Calibri looked smoother in Firefox, Floorp, GTK 3 and GTK 4. Some East Asian fonts looked thinner. Character widths can change, so check line breaks in documents where spacing matters. Apps that ignore this preference or use their own fonts may look the same.
+
+To check a match, run `fc-match -f '%{family} %{embeddedbitmap}\n' 'Calibri:pixelsize=15'`. The output shows the selected family and whether embedded bitmaps are allowed. A later Fontconfig rule can override the package default.
+
+Fontreal runs after the standard user settings so it can respect antialiasing exclusions. It can override an earlier request to allow bitmaps. To allow embedded bitmaps system-wide, save this as `/etc/fonts/conf.d/99-allow-bitmaps.conf` and restart the app. This allows bitmaps even if an earlier rule disabled them. Delete the file to undo the override.
+
+```xml
+<fontconfig>
+  <match target="font">
+    <edit name="embeddedbitmap" mode="assign"><bool>true</bool></edit>
+  </match>
+</fontconfig>
+```
+
+For one app, save the same XML in a separate file named `allow-bitmaps.conf`. Insert `<include>/etc/fonts/fonts.conf</include>` immediately after `<fontconfig>` so the app reads the system settings first. From that directory, start the app with `FONTCONFIG_FILE="$PWD/allow-bitmaps.conf" app-name`. Replace `app-name` with its usual command. A normal launch uses the system default again.
+
+To check the rule from a source checkout, run `bash tests/fontconfig.sh` with `fc-match` installed.
 
 ### Wine settings and custom prefixes
 

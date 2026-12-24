@@ -1,6 +1,8 @@
 # Fontreal
 
-Fontreal V3 improves text rendering in Qt 6 applications and Plasma. It installs a Qt helper and a Plasma session script. Version 3.1 also includes optional [Wine setup](#wine-setup). Your distro still manages Qt, FreeType and KWin. Browsers and Flatpaks keep their original rendering. The comparison images come from a separate Qt build of the V3 reference.
+Fontreal V3 improves text rendering in Qt 6 applications and Plasma. It installs a Qt helper, a Plasma session script and optional [Wine setup](#wine-setup). Your distro still manages Qt, FreeType and KWin.
+
+Version 3.2 adds a [system-wide Fontconfig rule](docs/build-system.md#font-outlines) that prefers smooth outlines over fixed-size bitmaps embedded in some fonts. Apps such as Firefox can use this preference without changes to browser profiles. The V3 renderer itself stays in Qt. Fontreal leaves Flatpak permissions and runtimes alone.
 
 ## Why this project exists
 
@@ -8,7 +10,7 @@ A straight stroke can look fuzzy when it falls across two pixels. A curve can lo
 
 ## Compare stock Qt, ClearType, and V3
 
-These captures use Noto Sans at KDE’s 8pt and 10pt defaults and Hack at 10pt. The columns show stock Qt, Windows ClearType, and Fontreal V3. Open the PNG at 100% image zoom to see each captured pixel at its original size.
+These captures use a separate Qt build of the V3 reference with Noto Sans at KDE’s 8pt and 10pt defaults and Hack at 10pt. The columns show stock Qt, Windows ClearType, and Fontreal V3. Open the PNG at 100% image zoom to see each captured pixel at its original size.
 
 ![Stock Qt, ClearType, and Fontreal V3 on light backgrounds](docs/images/kde-v3/kde-fonts-light.png)
 

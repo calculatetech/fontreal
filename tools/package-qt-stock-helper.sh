@@ -54,6 +54,7 @@ build_loader "$painter"
 build_loader "$quick" -DFONTREAL_QUICK_LOADER
 
 install -D -m 644 "$source/plasma-env.sh" "$pack/etc/xdg/plasma-workspace/env/fontreal.sh"
+install -D -m 644 "$root/integrations/fontconfig/60-fontreal-outlines.conf" "$pack/etc/fonts/conf.d/60-fontreal-outlines.conf"
 install -D -m 755 "$root/tools/wine-cleartype.sh" "$pack/usr/bin/fontreal-wine"
 install -D -m 644 "$root/integrations/wine/fontreal-wine.desktop" "$pack/usr/share/applications/fontreal-wine.desktop"
 install -D -m 644 "$root/integrations/wine/fontreal-wine-login.desktop" "$pack/etc/xdg/autostart/fontreal-wine-login.desktop"
@@ -100,6 +101,7 @@ mkdir -p "%{buildroot}"
 cp -a "$pack/." "%{buildroot}/"
 
 %files
+/etc/fonts/conf.d/60-fontreal-outlines.conf
 /etc/xdg/plasma-workspace/env/fontreal.sh
 /etc/xdg/autostart/fontreal-wine-login.desktop
 /usr/bin/fontreal-wine

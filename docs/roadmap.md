@@ -40,6 +40,7 @@ Non-native LCD resolution remains outside the project scope.
 
 ## Completed
 
+- **FR-025: Prefer font outlines on the host.** Added a Fontconfig rule to all four packages. Verified Calibri in Firefox, Floorp and GTK, plus user antialiasing exclusions and rollback on Debian, Arch and openSUSE.
 - **FR-024: Bundle optional Wine ClearType setup.** Added a one-time Plasma prompt, a menu entry and a command for existing Wine prefixes. Verified native settings with Ubuntu Wine 10 and WineHQ Stable 11.
 - **FR-023: Enable RGB Breeze captions on Debian 13.** Qualified the stock OpenGL and software paths. Verified the shared 3.0.1 DEB on Debian 13 and Ubuntu 26.04.
 - **FR-022: Deliver Fontreal V3 for Qt and KDE with stock Qt packages.** Published a shared DEB, a shared RPM, an Arch package and a KDE Linux system extension. Validated rendering and removal on nine Plasma Wayland systems. Retired the V1 and V2 source paths and kept the archived rollback guides.
