@@ -4,7 +4,7 @@
 
 ### Automatic setup
 
-Use the [one-line installer](../README.md#install-v3-with-stock-qt) once 3.2 is published. It requires Bash, curl, sudo and the standard package tools for a supported x86-64 system listed below. Review [install.sh](../install.sh) before running it. You are trusting the GitHub release, including the installer and its checksum list. The installer checks the selected package against that release’s `SHA256SUMS` before using sudo.
+Use the [one-line installer](../README.md#install-v3-with-stock-qt) for automatic setup. It requires Bash, curl, sudo and the standard package tools for a supported x86-64 system listed below. Review [install.sh](../install.sh) before running it. You are trusting the GitHub release, including the installer and its checksum list. The installer checks the selected package against that release’s `SHA256SUMS` before using sudo.
 
 For a local build, put `install.sh`, the matching package and `SHA256SUMS` in a trusted directory. From there run this as your desktop user. Close Wine apps first.
 
@@ -46,16 +46,16 @@ Package removal leaves your browser and Wine settings in place. To undo browser 
 
 ### Install the stock Qt helper
 
-Manual package installation skips automatic profile changes. Download the [Fontreal 3.1.0 package](https://github.com/calculatetech/fontreal/releases/tag/v3.1.0) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade. For a [local build](#build-for-stock-qt) of 3.2.0, replace `3.1.0` in the filename with `3.2.0`.
+Manual package installation skips automatic profile changes. Download the [Fontreal 3.2.0 package](https://github.com/calculatetech/fontreal/releases/tag/v3.2.0) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade.
 
 | System | Install the downloaded file |
 | --- | --- |
-| Debian 13 or Ubuntu 26.04 | `sudo apt install ./fontreal_3.1.0_amd64.deb` |
-| Fedora 43, 44 or 45 | `sudo dnf install ./fontreal-3.1.0-1.x86_64.rpm` |
-| openSUSE Leap 16.0 or 16.1 | `sudo zypper install --allow-unsigned-rpm ./fontreal-3.1.0-1.x86_64.rpm` |
-| Arch Linux | `sudo pacman -U ./fontreal-3.1.0-1-x86_64.pkg.tar.zst` |
+| Debian 13 or Ubuntu 26.04 | `sudo apt install ./fontreal_3.2.0_amd64.deb` |
+| Fedora 43, 44 or 45 | `sudo dnf install ./fontreal-3.2.0-1.x86_64.rpm` |
+| openSUSE Leap 16.0 or 16.1 | `sudo zypper install --allow-unsigned-rpm ./fontreal-3.2.0-1.x86_64.rpm` |
+| Arch Linux | `sudo pacman -U ./fontreal-3.2.0-1-x86_64.pkg.tar.zst` |
 
-For KDE Linux Testing, we tested the system extension on live snapshot `202611210254`. On an installed system, run `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.1.0-kde-linux-x86_64.tar.zst -C /` and reboot. A normal extension refresh can skip an upgrade. On the live image, use `sudo systemd-sysext refresh --always-refresh=yes` and start a new Plasma session.
+For KDE Linux Testing, we tested the system extension on live snapshot `202611210254`. On an installed system, run `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.2.0-kde-linux-x86_64.tar.zst -C /` and reboot. A normal extension refresh can skip an upgrade. On the live image, use `sudo systemd-sysext refresh --always-refresh=yes` and start a new Plasma session.
 
 To uninstall the KDE Linux extension, remove `/var/lib/extensions/fontreal`, `/etc/xdg/plasma-workspace/env/fontreal.sh` and `/etc/xdg/autostart/fontreal-wine-login.desktop`. For 3.2, also remove `/etc/fonts/conf.d/60-fontreal-outlines.conf`. Then reboot.
 
@@ -91,7 +91,7 @@ To check the rule from a source checkout, run `bash tests/fontconfig.sh` with `f
 
 ### Wine settings and custom prefixes
 
-All four 3.1 package formats include the same [setup script](../tools/wine-cleartype.sh). Wine stays optional. The package installer never runs Wine as root.
+All four package formats include the same [setup script](../tools/wine-cleartype.sh). Wine stays optional. The package installer never runs Wine as root.
 
 Run your Windows app once to initialize its prefix, the directory where Wine keeps that app's Windows settings. Close your Wine apps. Install the optional `kdialog` package for graphical setup. Select **Fontreal Wine Setup** in the application menu. Plasma also offers setup at login when it finds Wine and an initialized prefix. A reply or successful setup dismisses the login offer for your account. You can still run setup again, including after you install Wine later.
 
