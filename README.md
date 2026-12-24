@@ -1,6 +1,6 @@
 # Fontreal
 
-Fontreal V3 improves text rendering in Qt 6 applications and Plasma. It installs a Qt helper and a Plasma session script. Qt, FreeType, and KWin stay under your distro's package manager. Browsers and Flatpaks keep their original rendering. The comparison images come from a separate Qt build of the V3 reference.
+Fontreal V3 improves text rendering in Qt 6 applications and Plasma. It installs a Qt helper and a Plasma session script. Version 3.1 also includes optional [Wine setup](#wine-setup). Your distro still manages Qt, FreeType and KWin. Browsers and Flatpaks keep their original rendering. The comparison images come from a separate Qt build of the V3 reference.
 
 ## Why this project exists
 
@@ -29,6 +29,14 @@ To recreate the comparison build, follow the [patched Qt reference guide](docs/b
 Opaque Breeze captions can use the selected subpixel layout on one unrotated display when KWin's output interface is compatible. The helper checks the interface before using color and uses grayscale for captions if the check fails. Rotating a display while Plasma is running can leave the previous color edges visible until KWin redraws the caption. Mirrored displays can show color edges when the displays use different orientations, scales, or subpixel layouts. Qt can report a flipped Wayland output as unrotated, which can also produce color edges.
 
 The updated Debian package supports RGB Breeze captions on Debian 13. The published openSUSE Leap 16.0 package uses grayscale for captions and the selected layout for eligible app text.
+
+## Wine setup
+
+Fontreal 3.1 includes **Fontreal Wine Setup**. It uses Wine's own ClearType settings. It does not install Wine or replace DLLs. The 3.0 packages do not include this tool.
+
+On Plasma with KDialog, sign in after you run a Windows app for the first time. Fontreal asks once whether to enable ClearType. You can also open **Fontreal Wine Setup** from the application menu at any time.
+
+Without KDialog, close your Wine apps and run `fontreal-wine` as your normal user. Reopen your apps from their usual shortcuts. See [Wine settings and custom prefixes](docs/build-system.md#wine-settings-and-custom-prefixes).
 
 ## Other applications
 

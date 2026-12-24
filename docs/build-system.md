@@ -15,6 +15,8 @@ Download the package for your x86-64 Plasma Wayland system. Use the [3.0.1 updat
 
 For KDE Linux Testing, the release supplies a system extension for snapshot `202611210254`. Qualification used the live image. On an installed test system, install the archive with `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.0.0-kde-linux-x86_64.tar.zst -C /` and reboot. To remove it, remove `/var/lib/extensions/fontreal` and `/etc/xdg/plasma-workspace/env/fontreal.sh`, then reboot.
 
+For local 3.1.0 builds, substitute `3.1.0` in the package filenames above. When removing the 3.1.0 KDE Linux extension, also remove `/etc/xdg/autostart/fontreal-wine-login.desktop`.
+
 Sign out and back in to Plasma. Open **Fonts** in System Settings and select the layout for your display. **None** uses Fontreal grayscale. Fontreal treats eligible text from 8 to 32 screen pixels. [The README](../README.md#install-v3-with-stock-qt) describes when Qt or Breeze uses color.
 
 The shared DEB and RPM use the loaded Qt libraries to select the right helper. Distro updates run as usual. When a library needs a different helper, Fontreal skips that library's integration. Other matching libraries can still use Fontreal.
@@ -22,6 +24,31 @@ The shared DEB and RPM use the loaded Qt libraries to select the right helper. D
 If you installed an earlier bundle that replaced Qt, restore the distro packages before installing this helper. For the experimental V3 replacement, run its [rollback instructions](https://github.com/calculatetech/fontreal/blob/v3.0.0/docs/build-system.md#patched-qt-visual-reference) from a `v3.0.0` checkout. If a V3 bundle replaced an earlier Fontreal session package, pass the exact retained predecessor bundle with `--previous`. Repeat the V3 rollback for each experimental V3 bundle it restores. If V1 or V2 is installed or a rollback restores either version, use the [legacy rollback instructions](https://github.com/calculatetech/fontreal/blob/v2.0.0/docs/build-system.md#apply-enable-and-restore) from a `v2.0.0` checkout.
 
 To restore stock rendering, remove `fontreal` with `apt remove`, `dnf remove`, `zypper remove` or `pacman -R` as appropriate. Sign out and back in.
+
+### Wine settings and custom prefixes
+
+All four 3.1 package formats include the same [setup script](../tools/wine-cleartype.sh). Wine stays optional. The package installer never runs Wine as root.
+
+Run your Windows app once to initialize its prefix, the directory where Wine keeps that app's Windows settings. Close your Wine apps. Install the optional `kdialog` package for graphical setup. Select **Fontreal Wine Setup** in the application menu. Plasma also offers setup at login when it finds Wine and an initialized prefix. A reply or successful setup dismisses the login offer for your account. You can still run setup again, including after you install Wine later.
+
+The terminal command works without KDialog and applies the settings immediately. Run it as your desktop user. With `WINEPREFIX` unset, it selects `$HOME/.wine`. To select another existing prefix, set its absolute path. Repeat for each prefix you want to change.
+
+```sh
+fontreal-wine
+WINEPREFIX="$HOME/Games/My Prefix" fontreal-wine
+```
+
+From a source checkout, use `./tools/wine-cleartype.sh` instead of `fontreal-wine`. The script uses the `wine` command on your path. It sets three values under `HKCU\Control Panel\Desktop` and keeps your RGB or BGR order.
+
+| Value | Type | Data |
+| --- | --- | --- |
+| FontSmoothingGamma | REG_DWORD | 1400 |
+| FontSmoothingType | REG_DWORD | 2 |
+| FontSmoothing | REG_SZ | 2 |
+
+Reopen your apps normally. If the settings do not take effect, close the apps and wait for the Wine server to exit. GDI and Java applications can use these settings. Fontreal leaves Direct2D, standalone DirectWrite and GDI+ rendering to Wine.
+
+Removing Fontreal removes the setup tool. Your settings stay in the prefix. To restore your previous values, record them with Wine Registry Editor before setup and restore them there afterward. To use standard smoothing instead of ClearType, set `FontSmoothingType` to `1`.
 
 ### Build for stock Qt
 
