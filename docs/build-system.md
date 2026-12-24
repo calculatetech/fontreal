@@ -2,9 +2,39 @@
 
 ## Fontreal V3 for Qt and Plasma
 
+### Automatic setup
+
+Use the [one-line installer](../README.md#install-v3-with-stock-qt) once 3.2 is published. It requires Bash, curl, sudo and the standard package tools for a supported x86-64 system listed below. Review [install.sh](../install.sh) before running it. You are trusting the GitHub release, including the installer and its checksum list. The installer checks the selected package against that release’s `SHA256SUMS` before using sudo.
+
+For a local build, put `install.sh`, the matching package and `SHA256SUMS` in a trusted directory. From there run this as your desktop user. Close Wine apps first.
+
+```sh
+bash install.sh --local .
+```
+
+Local mode reads those files from disk. The package manager may still need dependencies. On Fedora, install any missing dependencies first. The installer detects the distro, installs or reinstalls the package and runs the two setup commands for the invoking account. On KDE Linux it uses the staged extension before reboot. Other users can run the setup tools separately.
+
+For Wine, the installer runs `fontreal-wine --auto`. This enables ClearType in the selected initialized prefix only if Wine is available and you haven't already answered the login prompt or run setup. It respects `WINEPREFIX` and skips missing prefixes. Use [Wine setup](#wine-settings-and-custom-prefixes) to change a previous decision.
+
+### Browser setup
+
+The installer runs `fontreal-browser`. To configure a browser added later, launch it once, then run that command or open **Fontreal Browser Setup** in Plasma with KDialog. Fully quit and reopen the browser to load the settings. A new tab is insufficient.
+
+Setup detects native `firefox`, `firefox-esr` and `floorp` on your path. It uses the registered, initialized profiles in the current and legacy profile locations for this account. It leaves the default profile selection, logins and extensions alone. It does not create profiles or configure Flatpak or Snap data.
+
+For each profile, setup puts this block last in `user.js`. [Mozilla loads this file at startup](https://source.firefox.dev/docs/modules/libpref/index.html#loading-and-saving), so you can run setup with the browser open. These values take precedence over earlier entries each time you start the browser. Running setup again moves the same block to the end.
+
+```js
+// Fontreal browser settings
+user_pref("gfx.font_rendering.freetype.gamma", 120);
+user_pref("gfx.font_rendering.freetype.enhanced_contrast", 5);
+```
+
+Package removal leaves your browser and Wine settings in place. To undo browser setup, find each profile’s root directory in `about:profiles`, quit the browser and remove only the block above from `user.js`. Restart, then reset those two preferences in `about:config` or restore your previous values. A managed browser policy may override user settings.
+
 ### Install the stock Qt helper
 
-Download the [Fontreal 3.1.0 package](https://github.com/calculatetech/fontreal/releases/tag/v3.1.0) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade. For a [local build](#build-for-stock-qt) of 3.2.0, replace `3.1.0` in the filename with `3.2.0`.
+Manual package installation skips automatic profile changes. Download the [Fontreal 3.1.0 package](https://github.com/calculatetech/fontreal/releases/tag/v3.1.0) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade. For a [local build](#build-for-stock-qt) of 3.2.0, replace `3.1.0` in the filename with `3.2.0`.
 
 | System | Install the downloaded file |
 | --- | --- |
@@ -73,6 +103,8 @@ Reopen your apps normally. If the settings do not take effect, close the apps an
 Removing Fontreal removes the setup tool. Your settings stay in the prefix. To restore your previous values, record them with Wine Registry Editor before setup and restore them there afterward. To use standard smoothing instead of ClearType, set `FontSmoothingType` to `1`.
 
 ### Build for stock Qt
+
+For automatic setup, copy `install.sh` into the package output directory. From that directory, run `sha256sum fontreal* install.sh > SHA256SUMS` with only the intended packages present. Include both files alongside the packages in the GitHub release. Keep the installer version in sync with `VERSION`. Run `bash tests/install.sh` with Bubblewrap and user namespaces enabled to exercise the documented command with isolated download and package manager fixtures. Run `bash tests/browser-setup.sh` and `bash tests/wine-setup.sh` to check the app tools.
 
 Install the matching Qt 6 private headers for Qt Base and Qt Declarative, the Qt shader baker, and the FreeType and Fontconfig development files. The build also uses Bash, a C and C++ compiler, Binutils, `pkg-config` and `xxd`. On Debian 13 and Ubuntu 26.04:
 

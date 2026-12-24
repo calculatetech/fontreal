@@ -4,17 +4,19 @@ set -eu
 
 mode=${1-}
 case "$#:$mode" in
-    0:|1:--login|1:--setup) ;;
-    *) echo 'Usage: fontreal-wine [--setup | --login]' >&2; exit 2 ;;
+    0:|1:--login|1:--setup|1:--auto) ;;
+    *) echo 'Usage: fontreal-wine [--setup | --login | --auto]' >&2; exit 2 ;;
 esac
 
 decision=${XDG_CONFIG_HOME:-"$HOME/.config"}/fontreal/wine-setup
 if [ "$mode" = --login ]; then
     [ ! -e "$decision" ] && command -v kdialog >/dev/null || exit 0
+elif [ "$mode" = --auto ]; then
+    [ ! -e "$decision" ] || exit 0
 fi
 
 fail() {
-    if [ -n "$mode" ] && command -v kdialog >/dev/null; then
+    if [ -n "$mode" ] && [ "$mode" != --auto ] && command -v kdialog >/dev/null; then
         kdialog --title 'Fontreal Wine Setup' --error "$1"
     else
         printf '%s\n' "$1" >&2
@@ -23,7 +25,7 @@ fail() {
 }
 
 unavailable() {
-    [ "$mode" != --login ] || exit 0
+    case "$mode" in --login|--auto) exit 0 ;; esac
     fail "$1"
 }
 
@@ -46,6 +48,7 @@ remember() {
     mkdir -p "$decision"
 }
 
+[ "$mode" != --auto ] || mode=
 if [ -n "$mode" ]; then
     command -v kdialog >/dev/null || fail 'Run fontreal-wine without options or install KDialog.'
     kdialog --title 'Fontreal Wine Setup' --yesno "Enable ClearType with contrast 1400 in $WINEPREFIX?

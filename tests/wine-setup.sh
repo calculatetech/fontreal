@@ -40,6 +40,7 @@ entry() {
 login() { entry fontreal-wine-login; }
 menu() { entry fontreal-wine; }
 quiet_login() { : > "$LOG"; login; test ! -s "$LOG"; }
+quiet_auto() { : > "$LOG"; setup --auto; test ! -s "$LOG"; }
 prefix="$HOME/.wine"
 other="$tmp/second prefix"
 marker="$XDG_CONFIG_HOME/fontreal/wine-setup"
@@ -47,12 +48,14 @@ ln -s dialog kdialog
 mkdir -p "$prefix" "$other"
 touch "$prefix/user.reg" "$prefix/system.reg"
 quiet_login
+quiet_auto
 reject
 grep -q 'Install Wine' "$tmp/error"
 test ! -e "$marker"
 ln -s recorder wine
 ANSWER=1 login
 test "$(cat "$LOG")" = --yesno
+quiet_auto
 rmdir "$marker"
 unlink "$prefix/user.reg"
 unlink "$prefix/system.reg"
@@ -72,6 +75,8 @@ ln -s "$other" relative
 WINEPREFIX='' reject
 WINEPREFIX=relative reject
 grep -q 'absolute path' "$tmp/error"
+WINEPREFIX='' quiet_auto
+WINEPREFIX=relative quiet_auto
 reject bogus
 reject --setup extra
 TEST_UID=0 reject
@@ -121,4 +126,24 @@ head -2 "$tmp/default" | cmp - "$LOG"
 login
 grep ' reg add ' "$LOG" | cmp "$tmp/default" -
 quiet_login
+rmdir "$marker"
+unlink "$prefix/user.reg"
+quiet_auto
+test ! -e "$marker"
+touch "$prefix/user.reg"
+ANSWER=1 login
+quiet_auto
+setup
+cmp "$tmp/default" "$LOG"
+rmdir "$marker"
+unlink kdialog
+: > "$LOG"
+FAIL_VALUE=FontSmoothingType reject --auto
+test ! -e "$marker"
+: > "$LOG"
+setup --auto
+cmp "$tmp/default" "$LOG"
+ln -s dialog kdialog
+quiet_login
+quiet_auto
 echo 'Wine setup passed.'

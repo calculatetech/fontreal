@@ -2,7 +2,7 @@
 
 Fontreal V3 improves text rendering in Qt 6 applications and Plasma. It installs a Qt helper, a Plasma session script and optional [Wine setup](#wine-setup). Your distro still manages Qt, FreeType and KWin.
 
-Version 3.2 adds a [system-wide Fontconfig rule](docs/build-system.md#font-outlines) that prefers smooth outlines over fixed-size bitmaps embedded in some fonts. Apps such as Firefox can use this preference without changes to browser profiles. The V3 renderer itself stays in Qt. Fontreal leaves Flatpak permissions and runtimes alone.
+Version 3.2 adds a [system-wide Fontconfig rule](docs/build-system.md#font-outlines) and setup for native Firefox and Floorp. The browsers use their own renderer with two adjusted FreeType settings. The V3 renderer stays in Qt. Flatpak permissions and runtimes stay unchanged.
 
 ## Why this project exists
 
@@ -20,7 +20,15 @@ See the [capture record](docs/images/kde-v3/capture-sources.json) for renderer a
 
 ## Install V3 with stock Qt
 
-Download the package for your x86-64 distro and follow the [installation guide](docs/build-system.md#install-the-stock-qt-helper). Sign out and back in to Plasma.
+The [3.1.0 release](https://github.com/calculatetech/fontreal/releases/tag/v3.1.0) uses [manual package installation](docs/build-system.md#install-the-stock-qt-helper). For a local 3.2 build, use the [local installer](docs/build-system.md#automatic-setup).
+
+**One-line installation becomes available when 3.2 ships.** Close Wine apps first. Run this as your desktop user. The [installer](install.sh) downloads and verifies the matching x86-64 package, uses sudo to install it, then configures this account’s existing Firefox and Floorp profiles and eligible Wine prefix. Choose manual installation to skip automatic app setup.
+
+```sh
+installer=$(curl -qfsSL --proto '=https' https://github.com/calculatetech/fontreal/releases/latest/download/install.sh) && bash -c "$installer"
+```
+
+Fully quit and reopen your browsers. Sign out and back in to Plasma, or reboot on KDE Linux. If you add a browser later, open **Fontreal Browser Setup** or run `fontreal-browser` after first launch. See [browser settings and undo](docs/build-system.md#browser-setup).
 
 Open **Fonts** in Plasma System Settings to choose the subpixel layout for your display. Choose **None** for grayscale. The same helper covers direct Qt Quick text with OpenGL and software rendering. The selected layout also covers partially opaque Widgets text on opaque backgrounds and direct Qt Quick text placed between pixels. These extra paths require a direct draw on one unrotated Wayland display. Offscreen images, Qt Quick layers, and scaled or rotated text can still use grayscale. An app that first loads Qt Quick into an offscreen widget can keep stock rendering for that panel.
 
@@ -36,7 +44,7 @@ The updated Debian package supports RGB Breeze captions on Debian 13. The publis
 
 Fontreal 3.1 includes **Fontreal Wine Setup**. It uses Wine's own ClearType settings. It does not install Wine or replace DLLs. The 3.0 packages do not include this tool.
 
-On Plasma with KDialog, sign in after you run a Windows app for the first time. Fontreal asks once whether to enable ClearType. You can also open **Fontreal Wine Setup** from the application menu at any time.
+If automatic setup hasn't configured Wine, sign in to Plasma with KDialog after running your first Windows app. Fontreal asks once whether to enable ClearType. You can also open **Fontreal Wine Setup** from the application menu at any time.
 
 Without KDialog, close your Wine apps and run `fontreal-wine` as your normal user. Reopen your apps from their usual shortcuts. See [Wine settings and custom prefixes](docs/build-system.md#wine-settings-and-custom-prefixes).
 

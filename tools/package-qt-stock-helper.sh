@@ -55,6 +55,8 @@ build_loader "$quick" -DFONTREAL_QUICK_LOADER
 
 install -D -m 644 "$source/plasma-env.sh" "$pack/etc/xdg/plasma-workspace/env/fontreal.sh"
 install -D -m 644 "$root/integrations/fontconfig/60-fontreal-outlines.conf" "$pack/etc/fonts/conf.d/60-fontreal-outlines.conf"
+install -D -m 755 "$root/tools/browser-setup.py" "$pack/usr/bin/fontreal-browser"
+install -D -m 644 "$root/integrations/browser/fontreal-browser.desktop" "$pack/usr/share/applications/fontreal-browser.desktop"
 install -D -m 755 "$root/tools/wine-cleartype.sh" "$pack/usr/bin/fontreal-wine"
 install -D -m 644 "$root/integrations/wine/fontreal-wine.desktop" "$pack/usr/share/applications/fontreal-wine.desktop"
 install -D -m 644 "$root/integrations/wine/fontreal-wine-login.desktop" "$pack/etc/xdg/autostart/fontreal-wine-login.desktop"
@@ -69,7 +71,7 @@ deb)
 Package: fontreal
 Version: $version
 Architecture: amd64
-Depends: libfontconfig1, libfreetype6, libqt6gui6, libqt6quick6, libqt6waylandclient6
+Depends: libfontconfig1, libfreetype6, libqt6gui6, libqt6quick6, libqt6waylandclient6, python3
 Recommends: kdialog
 Conflicts: fontreal-qt-helper-study, fontreal-session
 Replaces: fontreal-qt-helper-study
@@ -91,6 +93,7 @@ License: MIT
 AutoReqProv: no
 Requires: libQt6Gui.so.6()(64bit), libQt6Quick.so.6()(64bit)
 Requires: libQt6WaylandClient.so.6()(64bit), libfontconfig.so.1()(64bit), libfreetype.so.6()(64bit)
+Requires: /usr/bin/python3
 Recommends: kdialog
 
 %description
@@ -104,6 +107,8 @@ cp -a "$pack/." "%{buildroot}/"
 /etc/fonts/conf.d/60-fontreal-outlines.conf
 /etc/xdg/plasma-workspace/env/fontreal.sh
 /etc/xdg/autostart/fontreal-wine-login.desktop
+/usr/bin/fontreal-browser
+/usr/share/applications/fontreal-browser.desktop
 /usr/bin/fontreal-wine
 /usr/share/applications/fontreal-wine.desktop
 /usr/lib/fontreal
@@ -121,8 +126,8 @@ pkgrel=1
 pkgdesc='Fontreal V3 text rendering for Qt and Plasma'
 arch=(x86_64)
 license=(MIT)
-depends=(qt6-base qt6-declarative qt6-wayland fontconfig freetype2)
-optdepends=('kdialog: graphical Wine ClearType setup')
+depends=(qt6-base qt6-declarative qt6-wayland fontconfig freetype2 python)
+optdepends=('kdialog: graphical browser and Wine setup')
 options=(!strip !debug)
 package() {
     cp -a '$pack/.' "\$pkgdir/"

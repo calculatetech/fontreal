@@ -40,6 +40,7 @@ Non-native LCD resolution remains outside the project scope.
 
 ## Completed
 
+- **FR-026: Install and configure desktop apps in one command.** Added a checksum-verified installer and browser setup for Firefox and Floorp. Verified automatic Wine setup, native package installs and the KDE Linux archive.
 - **FR-025: Prefer font outlines on the host.** Added a Fontconfig rule to all four packages. Verified Calibri in Firefox, Floorp and GTK, plus user antialiasing exclusions and rollback on Debian, Arch and openSUSE.
 - **FR-024: Bundle optional Wine ClearType setup.** Added a one-time Plasma prompt, a menu entry and a command for existing Wine prefixes. Verified native settings with Ubuntu Wine 10 and WineHQ Stable 11.
 - **FR-023: Enable RGB Breeze captions on Debian 13.** Qualified the stock OpenGL and software paths. Verified the shared 3.0.1 DEB on Debian 13 and Ubuntu 26.04.
