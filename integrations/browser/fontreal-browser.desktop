@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Fontreal Browser Setup
+Comment=Review and set FreeType preferences in native Firefox-based browsers
+Icon=preferences-desktop-font
+TryExec=kdialog
+Exec=fontreal-browser --setup
+Categories=Settings;DesktopSettings;

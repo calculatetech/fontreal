@@ -1,6 +1,8 @@
 # Fontreal
 
-Fontreal V3 improves text rendering in Qt 6 applications and Plasma. It installs a Qt helper and a Plasma session script. Version 3.1 also includes optional [Wine setup](#wine-setup). Your distro still manages Qt, FreeType and KWin. Browsers and Flatpaks keep their original rendering. The comparison images come from a separate Qt build of the V3 reference.
+Fontreal V3 improves text rendering in Qt 6 applications and Plasma. It installs a Qt helper, a Plasma session script and optional [Wine setup](#wine-setup). Your distro still manages Qt, FreeType and KWin.
+
+Version 3.2 adds a [system-wide Fontconfig rule](docs/build-system.md#font-outlines) and [browser setup](docs/build-system.md#browser-setup) for native Firefox, Firefox ESR, Floorp, LibreWolf, Zen and Waterfox. The browsers use their own renderer with two adjusted FreeType settings. The V3 renderer stays in Qt. Flatpak permissions and runtimes stay unchanged.
 
 ## Why this project exists
 
@@ -8,7 +10,7 @@ A straight stroke can look fuzzy when it falls across two pixels. A curve can lo
 
 ## Compare stock Qt, ClearType, and V3
 
-These captures use Noto Sans at KDE’s 8pt and 10pt defaults and Hack at 10pt. The columns show stock Qt, Windows ClearType, and Fontreal V3. Open the PNG at 100% image zoom to see each captured pixel at its original size.
+These captures use a separate Qt build of the V3 reference with Noto Sans at KDE’s 8pt and 10pt defaults and Hack at 10pt. The columns show stock Qt, Windows ClearType, and Fontreal V3. Open the PNG at 100% image zoom to see each captured pixel at its original size.
 
 ![Stock Qt, ClearType, and Fontreal V3 on light backgrounds](docs/images/kde-v3/kde-fonts-light.png)
 
@@ -18,7 +20,15 @@ See the [capture record](docs/images/kde-v3/capture-sources.json) for renderer a
 
 ## Install V3 with stock Qt
 
-Download the package for your x86-64 distro and follow the [installation guide](docs/build-system.md#install-the-stock-qt-helper). Sign out and back in to Plasma.
+Close Wine apps first. Run this as your desktop user. The [installer](install.sh) downloads the matching x86-64 package, checks its SHA-256 checksum, uses sudo to install it, then configures this account’s supported browser profiles and eligible Wine prefix.
+
+```sh
+installer=$(curl -qfsSL --proto '=https' https://github.com/calculatetech/fontreal/releases/latest/download/install.sh) && bash -c "$installer"
+```
+
+To skip automatic app setup, [install a package manually](docs/build-system.md#install-the-stock-qt-helper). You can also [run the installer locally](docs/build-system.md#automatic-setup) with files from the [3.2.0 release](https://github.com/calculatetech/fontreal/releases/tag/v3.2.0).
+
+Fully quit and reopen your browsers. Sign out and back in to Plasma, or reboot on KDE Linux. If you add a browser later, open **Fontreal Browser Setup** or run `fontreal-browser` after first launch. See [browser settings and undo](docs/build-system.md#browser-setup).
 
 Open **Fonts** in Plasma System Settings to choose the subpixel layout for your display. Choose **None** for grayscale. The same helper covers direct Qt Quick text with OpenGL and software rendering. The selected layout also covers partially opaque Widgets text on opaque backgrounds and direct Qt Quick text placed between pixels. These extra paths require a direct draw on one unrotated Wayland display. Offscreen images, Qt Quick layers, and scaled or rotated text can still use grayscale. An app that first loads Qt Quick into an offscreen widget can keep stock rendering for that panel.
 
@@ -32,9 +42,9 @@ The updated Debian package supports RGB Breeze captions on Debian 13. The publis
 
 ## Wine setup
 
-Fontreal 3.1 includes **Fontreal Wine Setup**. It uses Wine's own ClearType settings. It does not install Wine or replace DLLs. The 3.0 packages do not include this tool.
+**Fontreal Wine Setup** uses Wine's own ClearType settings. It does not install Wine or replace DLLs. The tool is included from version 3.1 onward.
 
-On Plasma with KDialog, sign in after you run a Windows app for the first time. Fontreal asks once whether to enable ClearType. You can also open **Fontreal Wine Setup** from the application menu at any time.
+If automatic setup hasn't configured Wine, sign in to Plasma with KDialog after running your first Windows app. Fontreal asks once whether to enable ClearType. You can also open **Fontreal Wine Setup** from the application menu at any time.
 
 Without KDialog, close your Wine apps and run `fontreal-wine` as your normal user. Reopen your apps from their usual shortcuts. See [Wine settings and custom prefixes](docs/build-system.md#wine-settings-and-custom-prefixes).
 
