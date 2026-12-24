@@ -4,18 +4,18 @@
 
 ### Install the stock Qt helper
 
-Download the package for your x86-64 Plasma Wayland system. Use the [3.0.1 update](https://github.com/calculatetech/fontreal/releases/tag/v3.0.1) for Debian and Ubuntu. Get the other packages from [3.0.0](https://github.com/calculatetech/fontreal/releases/tag/v3.0.0).
+Download the [Fontreal 3.1.0 package](https://github.com/calculatetech/fontreal/releases/tag/v3.1.0) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade.
 
 | System | Install the downloaded file |
 | --- | --- |
-| Debian 13 or Ubuntu 26.04 | `sudo apt install ./fontreal_3.0.1_amd64.deb` |
-| Fedora 43, 44 or 45 | `sudo dnf install ./fontreal-3.0.0-1.x86_64.rpm` |
-| openSUSE Leap 16.0 or 16.1 | `sudo zypper install --allow-unsigned-rpm ./fontreal-3.0.0-1.x86_64.rpm` |
-| Arch Linux | `sudo pacman -U ./fontreal-3.0.0-1-x86_64.pkg.tar.zst` |
+| Debian 13 or Ubuntu 26.04 | `sudo apt install ./fontreal_3.1.0_amd64.deb` |
+| Fedora 43, 44 or 45 | `sudo dnf install ./fontreal-3.1.0-1.x86_64.rpm` |
+| openSUSE Leap 16.0 or 16.1 | `sudo zypper install --allow-unsigned-rpm ./fontreal-3.1.0-1.x86_64.rpm` |
+| Arch Linux | `sudo pacman -U ./fontreal-3.1.0-1-x86_64.pkg.tar.zst` |
 
-For KDE Linux Testing, the release supplies a system extension for snapshot `202611210254`. Qualification used the live image. On an installed test system, install the archive with `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.0.0-kde-linux-x86_64.tar.zst -C /` and reboot. To remove it, remove `/var/lib/extensions/fontreal` and `/etc/xdg/plasma-workspace/env/fontreal.sh`, then reboot.
+For KDE Linux Testing, we tested the system extension on live snapshot `202611210254`. On an installed system, run `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.1.0-kde-linux-x86_64.tar.zst -C /` and reboot. A normal extension refresh can skip an upgrade. On the live image, use `sudo systemd-sysext refresh --always-refresh=yes` and start a new Plasma session.
 
-For local 3.1.0 builds, substitute `3.1.0` in the package filenames above. When removing the 3.1.0 KDE Linux extension, also remove `/etc/xdg/autostart/fontreal-wine-login.desktop`.
+To uninstall the KDE Linux extension, remove `/var/lib/extensions/fontreal`, `/etc/xdg/plasma-workspace/env/fontreal.sh` and `/etc/xdg/autostart/fontreal-wine-login.desktop`. Then reboot.
 
 Sign out and back in to Plasma. Open **Fonts** in System Settings and select the layout for your display. **None** uses Fontreal grayscale. Fontreal treats eligible text from 8 to 32 screen pixels. [The README](../README.md#install-v3-with-stock-qt) describes when Qt or Breeze uses color.
 
