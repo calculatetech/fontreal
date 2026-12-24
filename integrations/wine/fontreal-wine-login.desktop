@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Fontreal Wine Setup
+TryExec=wine
+Exec=fontreal-wine --login
+OnlyShowIn=KDE;

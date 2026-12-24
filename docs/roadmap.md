@@ -27,7 +27,7 @@ No active task.
 
 ## Planned later
 
-- **FR-006: Wine application support.** Trace GDI and DirectWrite separately. Test existing Windows apps in an isolated Wine prefix. Compare glyph coverage, placement and blending.
+- **FR-006: Direct2D text in Wine.** Revisit subpixel rendering when a desktop application needs it. Keep Wine's own renderer in use.
 - **FR-007: Windows 11 feasibility.** Check GDI, DirectWrite and application-owned renderers. Begin with an ordinary app and documented Windows APIs. Evaluate hinting, grayscale edges, placement and blending separately. Prototype when the required behavior is possible and a Windows test system is available.
 
 ## Accepted residual risk
@@ -40,6 +40,7 @@ Non-native LCD resolution remains outside the project scope.
 
 ## Completed
 
+- **FR-024: Bundle optional Wine ClearType setup.** Added a one-time Plasma prompt, a menu entry and a command for existing Wine prefixes. Verified native settings with Ubuntu Wine 10 and WineHQ Stable 11.
 - **FR-023: Enable RGB Breeze captions on Debian 13.** Qualified the stock OpenGL and software paths. Verified the shared 3.0.1 DEB on Debian 13 and Ubuntu 26.04.
 - **FR-022: Deliver Fontreal V3 for Qt and KDE with stock Qt packages.** Published a shared DEB, a shared RPM, an Arch package and a KDE Linux system extension. Validated rendering and removal on nine Plasma Wayland systems. Retired the V1 and V2 source paths and kept the archived rollback guides.
 - **FR-021: Deliver accepted V2 rendering.** Released the O and K3 profiles with native packages and selected application integrations.

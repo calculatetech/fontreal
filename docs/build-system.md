@@ -4,16 +4,18 @@
 
 ### Install the stock Qt helper
 
-Download the package for your x86-64 Plasma Wayland system. Use the [3.0.1 update](https://github.com/calculatetech/fontreal/releases/tag/v3.0.1) for Debian and Ubuntu. Get the other packages from [3.0.0](https://github.com/calculatetech/fontreal/releases/tag/v3.0.0).
+Download the [Fontreal 3.1.0 package](https://github.com/calculatetech/fontreal/releases/tag/v3.1.0) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade.
 
 | System | Install the downloaded file |
 | --- | --- |
-| Debian 13 or Ubuntu 26.04 | `sudo apt install ./fontreal_3.0.1_amd64.deb` |
-| Fedora 43, 44 or 45 | `sudo dnf install ./fontreal-3.0.0-1.x86_64.rpm` |
-| openSUSE Leap 16.0 or 16.1 | `sudo zypper install --allow-unsigned-rpm ./fontreal-3.0.0-1.x86_64.rpm` |
-| Arch Linux | `sudo pacman -U ./fontreal-3.0.0-1-x86_64.pkg.tar.zst` |
+| Debian 13 or Ubuntu 26.04 | `sudo apt install ./fontreal_3.1.0_amd64.deb` |
+| Fedora 43, 44 or 45 | `sudo dnf install ./fontreal-3.1.0-1.x86_64.rpm` |
+| openSUSE Leap 16.0 or 16.1 | `sudo zypper install --allow-unsigned-rpm ./fontreal-3.1.0-1.x86_64.rpm` |
+| Arch Linux | `sudo pacman -U ./fontreal-3.1.0-1-x86_64.pkg.tar.zst` |
 
-For KDE Linux Testing, the release supplies a system extension for snapshot `202611210254`. Qualification used the live image. On an installed test system, install the archive with `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.0.0-kde-linux-x86_64.tar.zst -C /` and reboot. To remove it, remove `/var/lib/extensions/fontreal` and `/etc/xdg/plasma-workspace/env/fontreal.sh`, then reboot.
+For KDE Linux Testing, we tested the system extension on live snapshot `202611210254`. On an installed system, run `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.1.0-kde-linux-x86_64.tar.zst -C /` and reboot. A normal extension refresh can skip an upgrade. On the live image, use `sudo systemd-sysext refresh --always-refresh=yes` and start a new Plasma session.
+
+To uninstall the KDE Linux extension, remove `/var/lib/extensions/fontreal`, `/etc/xdg/plasma-workspace/env/fontreal.sh` and `/etc/xdg/autostart/fontreal-wine-login.desktop`. Then reboot.
 
 Sign out and back in to Plasma. Open **Fonts** in System Settings and select the layout for your display. **None** uses Fontreal grayscale. Fontreal treats eligible text from 8 to 32 screen pixels. [The README](../README.md#install-v3-with-stock-qt) describes when Qt or Breeze uses color.
 
@@ -22,6 +24,31 @@ The shared DEB and RPM use the loaded Qt libraries to select the right helper. D
 If you installed an earlier bundle that replaced Qt, restore the distro packages before installing this helper. For the experimental V3 replacement, run its [rollback instructions](https://github.com/calculatetech/fontreal/blob/v3.0.0/docs/build-system.md#patched-qt-visual-reference) from a `v3.0.0` checkout. If a V3 bundle replaced an earlier Fontreal session package, pass the exact retained predecessor bundle with `--previous`. Repeat the V3 rollback for each experimental V3 bundle it restores. If V1 or V2 is installed or a rollback restores either version, use the [legacy rollback instructions](https://github.com/calculatetech/fontreal/blob/v2.0.0/docs/build-system.md#apply-enable-and-restore) from a `v2.0.0` checkout.
 
 To restore stock rendering, remove `fontreal` with `apt remove`, `dnf remove`, `zypper remove` or `pacman -R` as appropriate. Sign out and back in.
+
+### Wine settings and custom prefixes
+
+All four 3.1 package formats include the same [setup script](../tools/wine-cleartype.sh). Wine stays optional. The package installer never runs Wine as root.
+
+Run your Windows app once to initialize its prefix, the directory where Wine keeps that app's Windows settings. Close your Wine apps. Install the optional `kdialog` package for graphical setup. Select **Fontreal Wine Setup** in the application menu. Plasma also offers setup at login when it finds Wine and an initialized prefix. A reply or successful setup dismisses the login offer for your account. You can still run setup again, including after you install Wine later.
+
+The terminal command works without KDialog and applies the settings immediately. Run it as your desktop user. With `WINEPREFIX` unset, it selects `$HOME/.wine`. To select another existing prefix, set its absolute path. Repeat for each prefix you want to change.
+
+```sh
+fontreal-wine
+WINEPREFIX="$HOME/Games/My Prefix" fontreal-wine
+```
+
+From a source checkout, use `./tools/wine-cleartype.sh` instead of `fontreal-wine`. The script uses the `wine` command on your path. It sets three values under `HKCU\Control Panel\Desktop` and keeps your RGB or BGR order.
+
+| Value | Type | Data |
+| --- | --- | --- |
+| FontSmoothingGamma | REG_DWORD | 1400 |
+| FontSmoothingType | REG_DWORD | 2 |
+| FontSmoothing | REG_SZ | 2 |
+
+Reopen your apps normally. If the settings do not take effect, close the apps and wait for the Wine server to exit. GDI and Java applications can use these settings. Fontreal leaves Direct2D, standalone DirectWrite and GDI+ rendering to Wine.
+
+Removing Fontreal removes the setup tool. Your settings stay in the prefix. To restore your previous values, record them with Wine Registry Editor before setup and restore them there afterward. To use standard smoothing instead of ClearType, set `FontSmoothingType` to `1`.
 
 ### Build for stock Qt
 

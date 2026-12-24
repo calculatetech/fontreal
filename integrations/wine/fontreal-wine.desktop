@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Fontreal Wine Setup
+Comment=Enable ClearType for Windows applications in Wine
+Icon=preferences-desktop-font
+TryExec=kdialog
+Exec=fontreal-wine --setup
+Categories=Settings;DesktopSettings;

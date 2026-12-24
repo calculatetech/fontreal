@@ -54,6 +54,9 @@ build_loader "$painter"
 build_loader "$quick" -DFONTREAL_QUICK_LOADER
 
 install -D -m 644 "$source/plasma-env.sh" "$pack/etc/xdg/plasma-workspace/env/fontreal.sh"
+install -D -m 755 "$root/tools/wine-cleartype.sh" "$pack/usr/bin/fontreal-wine"
+install -D -m 644 "$root/integrations/wine/fontreal-wine.desktop" "$pack/usr/share/applications/fontreal-wine.desktop"
+install -D -m 644 "$root/integrations/wine/fontreal-wine-login.desktop" "$pack/etc/xdg/autostart/fontreal-wine-login.desktop"
 install -D -m 644 "$root/LICENSE" "$pack/usr/share/licenses/fontreal/LICENSE"
 install -D -m 644 "$root/THIRD_PARTY_NOTICES.md" "$pack/usr/share/doc/fontreal/THIRD_PARTY_NOTICES.md"
 
@@ -66,6 +69,7 @@ Package: fontreal
 Version: $version
 Architecture: amd64
 Depends: libfontconfig1, libfreetype6, libqt6gui6, libqt6quick6, libqt6waylandclient6
+Recommends: kdialog
 Conflicts: fontreal-qt-helper-study, fontreal-session
 Replaces: fontreal-qt-helper-study
 Maintainer: Fontreal Project <fontreal@localhost>
@@ -86,6 +90,7 @@ License: MIT
 AutoReqProv: no
 Requires: libQt6Gui.so.6()(64bit), libQt6Quick.so.6()(64bit)
 Requires: libQt6WaylandClient.so.6()(64bit), libfontconfig.so.1()(64bit), libfreetype.so.6()(64bit)
+Recommends: kdialog
 
 %description
 Applies Fontreal V3 to compatible stock Qt libraries in Plasma sessions.
@@ -96,6 +101,9 @@ cp -a "$pack/." "%{buildroot}/"
 
 %files
 /etc/xdg/plasma-workspace/env/fontreal.sh
+/etc/xdg/autostart/fontreal-wine-login.desktop
+/usr/bin/fontreal-wine
+/usr/share/applications/fontreal-wine.desktop
 /usr/lib/fontreal
 %license /usr/share/licenses/fontreal/LICENSE
 %doc /usr/share/doc/fontreal/THIRD_PARTY_NOTICES.md
@@ -112,6 +120,7 @@ pkgdesc='Fontreal V3 text rendering for Qt and Plasma'
 arch=(x86_64)
 license=(MIT)
 depends=(qt6-base qt6-declarative qt6-wayland fontconfig freetype2)
+optdepends=('kdialog: graphical Wine ClearType setup')
 options=(!strip !debug)
 package() {
     cp -a '$pack/.' "\$pkgdir/"
