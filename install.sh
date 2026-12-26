@@ -15,7 +15,7 @@ fetch() {
 
 main() {
     (( EUID != 0 )) || die 'Run as your desktop user. Only package installation uses sudo.'
-    local version=3.2.0 local_dir='' bin=/usr/bin package
+    local version=3.2.1 local_dir='' bin=/usr/bin package
     if (( $# )); then
         [[ $# == 2 && $1 == --local && -d ${2-} ]] || die 'Usage: install.sh [--local RELEASE_DIRECTORY]'
         local_dir=$2

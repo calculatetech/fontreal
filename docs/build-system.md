@@ -46,16 +46,16 @@ Package removal leaves your browser and Wine settings in place. To undo browser 
 
 ### Install the stock Qt helper
 
-Manual package installation skips automatic profile changes. Download the [Fontreal 3.2.0 package](https://github.com/calculatetech/fontreal/releases/tag/v3.2.0) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade.
+Manual package installation skips automatic profile changes. Download the [Fontreal 3.2.1 package](https://github.com/calculatetech/fontreal/releases/tag/v3.2.1) for your x86-64 Plasma Wayland system. Run the matching command from the download directory to install or upgrade.
 
 | System | Install the downloaded file |
 | --- | --- |
-| Debian 13 or Ubuntu 26.04 | `sudo apt install ./fontreal_3.2.0_amd64.deb` |
-| Fedora 43, 44 or 45 | `sudo dnf install ./fontreal-3.2.0-1.x86_64.rpm` |
-| openSUSE Leap 16.0 or 16.1 | `sudo zypper install --allow-unsigned-rpm ./fontreal-3.2.0-1.x86_64.rpm` |
-| Arch Linux or CachyOS | `sudo pacman -U ./fontreal-3.2.0-1-x86_64.pkg.tar.zst` |
+| Debian 13 or Ubuntu 26.04 | `sudo apt install ./fontreal_3.2.1_amd64.deb` |
+| Fedora 43, 44 or 45 | `sudo dnf install ./fontreal-3.2.1-1.x86_64.rpm` |
+| openSUSE Leap 16.0 or 16.1 | `sudo zypper install --allow-unsigned-rpm ./fontreal-3.2.1-1.x86_64.rpm` |
+| Arch Linux or CachyOS | `sudo pacman -U ./fontreal-3.2.1-1-x86_64.pkg.tar.zst` |
 
-For KDE Linux Testing, we tested the system extension on live snapshot `202611210254`. On an installed system, run `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.2.0-kde-linux-x86_64.tar.zst -C /` and reboot. A normal extension refresh can skip an upgrade. On the live image, use `sudo systemd-sysext refresh --always-refresh=yes` and start a new Plasma session.
+For KDE Linux Testing, we tested the system extension on live snapshot `202611210254`. On an installed system, run `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.2.1-kde-linux-x86_64.tar.zst -C /` and reboot. A normal extension refresh can skip an upgrade. On the live image, use `sudo systemd-sysext refresh --always-refresh=yes` and start a new Plasma session.
 
 To uninstall the KDE Linux extension, remove `/var/lib/extensions/fontreal`, `/etc/xdg/plasma-workspace/env/fontreal.sh` and `/etc/xdg/autostart/fontreal-wine-login.desktop`. For 3.2, also remove `/etc/fonts/conf.d/60-fontreal-outlines.conf`. Then reboot.
 
@@ -63,7 +63,7 @@ Sign out and back in to Plasma. Open **Fonts** in System Settings and select the
 
 The packages select helpers for the loaded Qt libraries. Distro updates run as usual. When a library needs a different helper, Fontreal skips that library's integration. Other matching libraries can still use Fontreal.
 
-On CachyOS, the installer in the 3.2.0 release rejects the distro ID. Use the manual Arch command above, then run `fontreal-wine` as your desktop user for [Wine setup](#wine-settings-and-custom-prefixes). The installer in this checkout recognizes CachyOS. Optimized CachyOS Qt builds can require a [matching helper](#build-for-stock-qt) even when the Qt version matches Arch. Wine setup works independently of Qt.
+On CachyOS, the installer uses the Arch package. The package includes helpers for the desktop ISO’s Qt 6.12.0 and optimized x86-64-v3 and x86-64-v4 Qt 6.12.1 builds. We verified Qt activation in a VM on the live image and with the v3 libraries. The v4 helper was cross-compiled only. Other Qt builds may need a [matching helper](#build-for-stock-qt). Wine setup works independently of Qt.
 
 If you installed an earlier bundle that replaced Qt, restore the distro packages before installing this helper. For the experimental V3 replacement, run its [rollback instructions](https://github.com/calculatetech/fontreal/blob/v3.0.0/docs/build-system.md#patched-qt-visual-reference) from a `v3.0.0` checkout. If a V3 bundle replaced an earlier Fontreal session package, pass the exact retained predecessor bundle with `--previous`. Repeat the V3 rollback for each experimental V3 bundle it restores. If V1 or V2 is installed or a rollback restores either version, use the [legacy rollback instructions](https://github.com/calculatetech/fontreal/blob/v2.0.0/docs/build-system.md#apply-enable-and-restore) from a `v2.0.0` checkout.
 
