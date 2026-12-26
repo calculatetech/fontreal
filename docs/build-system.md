@@ -53,7 +53,7 @@ Manual package installation skips automatic profile changes. Download the [Fontr
 | Debian 13 or Ubuntu 26.04 | `sudo apt install ./fontreal_3.2.0_amd64.deb` |
 | Fedora 43, 44 or 45 | `sudo dnf install ./fontreal-3.2.0-1.x86_64.rpm` |
 | openSUSE Leap 16.0 or 16.1 | `sudo zypper install --allow-unsigned-rpm ./fontreal-3.2.0-1.x86_64.rpm` |
-| Arch Linux | `sudo pacman -U ./fontreal-3.2.0-1-x86_64.pkg.tar.zst` |
+| Arch Linux or CachyOS | `sudo pacman -U ./fontreal-3.2.0-1-x86_64.pkg.tar.zst` |
 
 For KDE Linux Testing, we tested the system extension on live snapshot `202611210254`. On an installed system, run `sudo tar --zstd --no-overwrite-dir -xf fontreal-3.2.0-kde-linux-x86_64.tar.zst -C /` and reboot. A normal extension refresh can skip an upgrade. On the live image, use `sudo systemd-sysext refresh --always-refresh=yes` and start a new Plasma session.
 
@@ -61,7 +61,9 @@ To uninstall the KDE Linux extension, remove `/var/lib/extensions/fontreal`, `/e
 
 Sign out and back in to Plasma. Open **Fonts** in System Settings and select the layout for your display. **None** uses Fontreal grayscale. Fontreal treats eligible text from 8 to 32 screen pixels. [The README](../README.md#install-v3-with-stock-qt) describes when Qt or Breeze uses color.
 
-The shared DEB and RPM use the loaded Qt libraries to select the right helper. Distro updates run as usual. When a library needs a different helper, Fontreal skips that library's integration. Other matching libraries can still use Fontreal.
+The packages select helpers for the loaded Qt libraries. Distro updates run as usual. When a library needs a different helper, Fontreal skips that library's integration. Other matching libraries can still use Fontreal.
+
+On CachyOS, the installer in the 3.2.0 release rejects the distro ID. Use the manual Arch command above, then run `fontreal-wine` as your desktop user for [Wine setup](#wine-settings-and-custom-prefixes). The installer in this checkout recognizes CachyOS. Optimized CachyOS Qt builds can require a [matching helper](#build-for-stock-qt) even when the Qt version matches Arch. Wine setup works independently of Qt.
 
 If you installed an earlier bundle that replaced Qt, restore the distro packages before installing this helper. For the experimental V3 replacement, run its [rollback instructions](https://github.com/calculatetech/fontreal/blob/v3.0.0/docs/build-system.md#patched-qt-visual-reference) from a `v3.0.0` checkout. If a V3 bundle replaced an earlier Fontreal session package, pass the exact retained predecessor bundle with `--previous`. Repeat the V3 rollback for each experimental V3 bundle it restores. If V1 or V2 is installed or a rollback restores either version, use the [legacy rollback instructions](https://github.com/calculatetech/fontreal/blob/v2.0.0/docs/build-system.md#apply-enable-and-restore) from a `v2.0.0` checkout.
 
@@ -126,7 +128,22 @@ tools/build-qt-stock-helper.sh build/providers
 tools/package-qt-stock-helper.sh deb build/packages build/providers/*
 ```
 
-On Fedora or openSUSE, install `rpm-build` and use the `rpm` format. On Arch, use the `arch` format with `makepkg` and `fakeroot`. On KDE Linux Testing, use the `kde-linux` format with GNU Tar and Zstandard. To build one package for multiple Qt builds, compile each provider on its own distro and combine the provider directories in the packaging command. Run packaging on the oldest supported system for that format. The builder requires Qt Quick’s `QBackingStore::paintDevice` relocation to be on a linker-protected read-only page.
+On Fedora or openSUSE, install `rpm-build` and use the `rpm` format. On Arch and CachyOS, use the `arch` format with `makepkg` and `fakeroot`. On KDE Linux Testing, use the `kde-linux` format with GNU Tar and Zstandard. To build one package for multiple Qt builds, compile each provider on its own distro and combine the provider directories in the packaging command. Run packaging on the oldest supported system for that format. The builder requires Qt Quick’s `QBackingStore::paintDevice` relocation to be on a linker-protected read-only page.
+
+For CachyOS validation, run these commands as a desktop user in a disposable Plasma VM with the build dependencies above. Start with an empty output directory. Initialize a test Wine prefix first and close its apps.
+
+```sh
+tools/build-qt-stock-helper.sh build/providers
+tools/package-qt-stock-helper.sh arch build/packages build/providers/*
+(cd build/packages && sha256sum fontreal-*.pkg.tar.zst > SHA256SUMS)
+bash install.sh --local build/packages
+pacman -Qkk fontreal
+wine reg query 'HKCU\Control Panel\Desktop' /v FontSmoothing
+wine reg query 'HKCU\Control Panel\Desktop' /v FontSmoothingType
+wine reg query 'HKCU\Control Panel\Desktop' /v FontSmoothingGamma
+```
+
+On a fresh account, expect zero altered files and values `2`, `0x2` and `0x578` in that order. Sign out and back in. Launch a Qt Widgets app and a Qt Quick app from a terminal with `QT_FORCE_STDERR_LOGGING=1` and `QT_LOGGING_RULES='*.info=true'`. Check for `Fontreal painter probe active: true` and `Fontreal Quick default probe active: true` respectively. Repeat for each optimized Qt build shipped in the package.
 
 ### Konsole pilot with distro libraries
 
