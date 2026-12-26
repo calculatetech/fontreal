@@ -15,7 +15,7 @@ fetch() {
 
 main() {
     (( EUID != 0 )) || die 'Run as your desktop user. Only package installation uses sudo.'
-    local version=3.2.0 local_dir='' bin=/usr/bin package
+    local version=3.2.1 local_dir='' bin=/usr/bin package
     if (( $# )); then
         [[ $# == 2 && $1 == --local && -d ${2-} ]] || die 'Usage: install.sh [--local RELEASE_DIRECTORY]'
         local_dir=$2
@@ -26,7 +26,7 @@ main() {
     case "$ID:$VERSION_ID" in
         debian:13|ubuntu:26.04) package="fontreal_${version}_amd64.deb" ;;
         fedora:4[345]|opensuse-leap:16.[01]) package="fontreal-$version-1.x86_64.rpm" ;;
-        arch:*) package="fontreal-$version-1-x86_64.pkg.tar.zst" ;;
+        arch:*|cachyos:*) package="fontreal-$version-1-x86_64.pkg.tar.zst" ;;
         kde-linux:*) package="fontreal-$version-kde-linux-x86_64.tar.zst"
                      bin=/var/lib/extensions/fontreal/usr/bin ;;
         *) die "Unsupported system: $ID $VERSION_ID" ;;
@@ -53,7 +53,7 @@ main() {
         opensuse-leap)
             [[ -z $local_dir ]] || options+=(--no-refresh)
             sudo zypper --non-interactive "${options[@]}" install --allow-unsigned-rpm --force "$file" ;;
-        arch) sudo pacman -U --noconfirm "$file" ;;
+        arch|cachyos) sudo pacman -U --noconfirm "$file" ;;
         kde-linux) sudo tar --zstd --no-overwrite-dir -xf "$file" -C / ;;
     esac
 

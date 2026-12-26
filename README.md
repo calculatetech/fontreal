@@ -26,7 +26,7 @@ Close Wine apps first. Run this as your desktop user. The [installer](install.sh
 installer=$(curl -qfsSL --proto '=https' https://github.com/calculatetech/fontreal/releases/latest/download/install.sh) && bash -c "$installer"
 ```
 
-To skip automatic app setup, [install a package manually](docs/build-system.md#install-the-stock-qt-helper). You can also [run the installer locally](docs/build-system.md#automatic-setup) with files from the [3.2.0 release](https://github.com/calculatetech/fontreal/releases/tag/v3.2.0).
+To skip automatic app setup, [install a package manually](docs/build-system.md#install-the-stock-qt-helper). You can also [run the installer locally](docs/build-system.md#automatic-setup) with files from the [3.2.1 release](https://github.com/calculatetech/fontreal/releases/tag/v3.2.1).
 
 Fully quit and reopen your browsers. Sign out and back in to Plasma, or reboot on KDE Linux. If you add a browser later, open **Fontreal Browser Setup** or run `fontreal-browser` after first launch. See [browser settings and undo](docs/build-system.md#browser-setup).
 

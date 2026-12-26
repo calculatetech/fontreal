@@ -76,7 +76,8 @@ launch() {
         dir=/var/lib/extensions/fontreal/usr/bin
         opts+=(--ro-bind /usr/bin/false /usr/bin/fontreal-browser --ro-bind /usr/bin/false /usr/bin/fontreal-wine)
     fi
-    printf 'ID=%s\nVERSION_ID="%s"\n' "$1" "$2" >os-release
+    printf 'ID=%s\n' "$1" >os-release
+    if [[ -n $2 ]]; then printf 'VERSION_ID="%s"\n' "$2" >>os-release; fi
     shift 2
     "${ns[@]}" "${opts[@]}" --ro-bind "$root/tools/browser-setup.py" "$dir/fontreal-browser" \
         --ro-bind "$root/tools/wine-cleartype.sh" "$dir/fontreal-wine" -- "$@"
@@ -131,6 +132,9 @@ for v in 43 44 45; do ok fedora "$v" "$rpm" "dnf -y install $rpm"; done
 rpm_status=0 ok fedora 43 "$rpm" "dnf -y reinstall $rpm"
 for v in 16.0 16.1; do ok opensuse-leap "$v" "$rpm" "zypper --non-interactive install --allow-unsigned-rpm --force $rpm"; done
 ok arch '' "$arch" "pacman -U --noconfirm $arch"
+for mode in online local; do
+    ok cachyos '' "$arch" "pacman -U --noconfirm $arch" "$mode"
+done
 mkdir sandbox
 touch sandbox/prefs.js
 ln -s "$tmp/sandbox" "$HOME/snap"
@@ -224,15 +228,19 @@ cp release/SHA256SUMS original
 cat original >>release/SHA256SUMS
 reject debian 13
 mv original release/SHA256SUMS
-echo bad >>"release/$deb"
-reject debian 13
-grep -q FAILED output
-reset_case
-if launch debian 13 bash release/install.sh --local release >output 2>&1; then exit 1; fi
-grep -q FAILED output
-test ! -s "$log"
-test ! -e "$profile/user.js"
-test ! -e "$XDG_CONFIG_HOME/fontreal"
+reject_corrupt() {
+    echo bad >>"release/$3"
+    reject "$1" "$2"
+    grep -q FAILED output
+    reset_case
+    if launch "$1" "$2" bash release/install.sh --local release >output 2>&1; then exit 1; fi
+    grep -q FAILED output
+    test ! -s "$log"
+    test ! -e "$profile/user.js"
+    test ! -e "$XDG_CONFIG_HOME/fontreal"
+}
+reject_corrupt cachyos '' "$arch"
+reject_corrupt debian 13 "$deb"
 reset_case
 if "${ns[@]}" --unshare-user --uid 0 -- bash release/install.sh >output 2>&1; then exit 1; fi
 grep -q 'desktop user' output
