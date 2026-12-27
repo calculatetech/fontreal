@@ -69,7 +69,7 @@ main() {
        command -v systemsettings >/dev/null &&
        read -r -p 'Open the Fonts page in System Settings now? [y/N] ' answer &&
        [[ ${answer,,} == y || ${answer,,} == yes ]]; then
-        systemsettings kcm_fonts || echo 'Open System Settings → Fonts manually.' >&2
+        systemsettings kcm_fonts >/dev/null 2>&1 || echo 'Open System Settings → Fonts manually.' >&2
     fi
     if [[ $ID == kde-linux ]]; then
         echo 'Reboot to activate the KDE Linux extension.'
