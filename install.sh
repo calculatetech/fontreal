@@ -60,6 +60,17 @@ main() {
     local status=0
     "$bin/fontreal-browser" || status=1
     "$bin/fontreal-wine" --auto || status=1
+    echo
+    echo 'IMPORTANT: Set your subpixel layout in Plasma System Settings → Fonts.'
+    echo 'Enable anti-aliasing, choose the layout that matches your display and click Apply.'
+    echo 'None uses grayscale. The wrong layout can leave colored edges around letters.'
+    local answer
+    if [[ -t 0 && -t 1 && -t 2 && :${XDG_CURRENT_DESKTOP-}: == *:KDE:* ]] &&
+       command -v systemsettings >/dev/null &&
+       read -r -p 'Open the Fonts page in System Settings now? [y/N] ' answer &&
+       [[ ${answer,,} == y || ${answer,,} == yes ]]; then
+        systemsettings kcm_fonts >/dev/null 2>&1 || echo 'Open System Settings → Fonts manually.' >&2
+    fi
     if [[ $ID == kde-linux ]]; then
         echo 'Reboot to activate the KDE Linux extension.'
     else

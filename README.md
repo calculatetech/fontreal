@@ -28,9 +28,20 @@ installer=$(curl -qfsSL --proto '=https' https://github.com/calculatetech/fontre
 
 To skip automatic app setup, [install a package manually](docs/build-system.md#install-the-stock-qt-helper). You can also [run the installer locally](docs/build-system.md#automatic-setup) with files from the [3.2.1 release](https://github.com/calculatetech/fontreal/releases/tag/v3.2.1).
 
+## Required Plasma setup for subpixel rendering
+
+> [!IMPORTANT]
+> Fontreal uses Plasma’s subpixel setting. **None** gives you grayscale text. The wrong layout can leave colored edges around letters.
+
+1. Open **System Settings → Fonts** in Plasma.
+2. Enable **Anti-aliasing** and choose the **Subpixel rendering** layout that matches your display, such as RGB or BGR.
+3. Click **Apply** before signing out.
+
 Fully quit and reopen your browsers. Sign out and back in to Plasma, or reboot on KDE Linux. If you add a browser later, open **Fontreal Browser Setup** or run `fontreal-browser` after first launch. See [browser settings and undo](docs/build-system.md#browser-setup).
 
-Open **Fonts** in Plasma System Settings to choose the subpixel layout for your display. Choose **None** for grayscale. The same helper covers direct Qt Quick text with OpenGL and software rendering. The selected layout also covers partially opaque Widgets text on opaque backgrounds and direct Qt Quick text placed between pixels. These extra paths require a direct draw on one unrotated Wayland display. Offscreen images, Qt Quick layers, and scaled or rotated text can still use grayscale. An app that first loads Qt Quick into an offscreen widget can keep stock rendering for that panel.
+### Qt Quick and Widgets
+
+The Qt helper covers direct Qt Quick text with OpenGL and software rendering. The selected layout also covers partially opaque Widgets text on opaque backgrounds and direct Qt Quick text placed between pixels. These extra paths require a direct draw on one unrotated Wayland display. Offscreen images, Qt Quick layers, and scaled or rotated text can still use grayscale. An app that first loads Qt Quick into an offscreen widget can keep stock rendering for that panel.
 
 To recreate the comparison build, follow the [patched Qt reference guide](docs/build-system.md#patched-qt-visual-reference).
 
