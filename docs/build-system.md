@@ -14,6 +14,8 @@ bash install.sh --local .
 
 Local mode reads those files from disk. The package manager may still need dependencies. On Fedora, install any missing dependencies first. The installer detects the distro, installs or reinstalls the package and runs the two setup commands for the invoking account. On KDE Linux it uses the staged extension before reboot. Other users can run the setup tools separately.
 
+Finish [Plasma font setup](../README.md#required-plasma-setup-for-subpixel-rendering) before signing out. In a Plasma terminal, the installer offers to open Fonts in System Settings. Press Enter to skip the window. The installer leaves your display settings unchanged.
+
 For Wine, the installer runs `fontreal-wine --auto`. This enables ClearType in the selected initialized prefix only if Wine is available and you haven't already answered the login prompt or run setup. It respects `WINEPREFIX` and skips missing prefixes. Use [Wine setup](#wine-settings-and-custom-prefixes) to change a previous decision.
 
 ### Browser setup

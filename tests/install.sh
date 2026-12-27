@@ -107,6 +107,29 @@ ok() {
 for platform in debian:13 ubuntu:26.04; do
     ok "${platform%:*}" "${platform#*:}" "$deb" "apt-get -y install --reinstall $deb"
 done
+# Exercise the opt-in prompt with a terminal and a stand-in for Plasma.
+cat >bin/systemsettings <<'SH'
+#!/bin/bash
+echo "opened $*" >>"$log"
+SH
+chmod +x bin/systemsettings
+fonts_prompt() {
+    reset_case
+    printf '%s\n' "$2" | XDG_CURRENT_DESKTOP="$1" SHELL=/bin/bash launch debian 13 \
+        /usr/bin/script -qec 'bash release/install.sh --local release' /dev/null >output
+    grep -Fq 'Set your subpixel layout' output
+}
+fonts_prompt KDE ''
+grep -Fq '[y/N]' output
+if grep -q '^opened' "$log"; then exit 1; fi
+fonts_prompt GNOME yes
+if grep -Fq '[y/N]' output || grep -q '^opened' "$log"; then exit 1; fi
+fonts_prompt KDE Yes
+grep -Fxq 'opened kcm_fonts' "$log"
+XDG_CURRENT_DESKTOP=KDE ok debian 13 "$deb" "apt-get -y install --reinstall $deb" <<<yes
+grep -Fq 'Set your subpixel layout' output
+rm bin/systemsettings
+
 zen="$XDG_CONFIG_HOME/zen"
 mkdir -p "$zen/native"
 touch "$zen/native/prefs.js"
